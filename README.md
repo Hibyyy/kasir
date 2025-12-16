@@ -1,28 +1,84 @@
-PROJECT: Aplikasi Kasir Generik
-Stack: PHP (native) + MySQL, XAMPP
+==================================================
+☕ APLIKASI POINT OF SALE (POS) COFFEE SHOP
+==================================================
 
-1. Tujuan
-   - Aplikasi kasir sederhana untuk toko generik (toko roti/kafe/toko buku dll).
-   - Fitur: register, login, role admin/user, CRUD produk, transaksi, riwayat, logout.
+Aplikasi Kasir POS Sederhana
+Stack: PHP (Native) | MySQL
+Environment: XAMPP (Apache & MySQL)
 
-2. Struktur file (ringkas)
-   - config/koneksi.php : koneksi DB
-   - auth/ : register, login, logout
-   - admin/ : dashboard, produk, tambah/edit/hapus
-   - user/ : transaksi, riwayat
-   - proses/ : script POST/GET untuk operasi CRUD dan transaksi
+---
 
-3. Alur logika singkat
-   - User register -> login -> jika admin -> ke admin/dashboard -> kelola produk (CRUD)
-   - Jika user -> ke user/transaksi -> pilih produk + jumlah -> proses_transaksi menyimpan transaksi + detail -> update stok.
+🌟 FITUR UTAMA
 
-4. Validasi & debugging
-   - Validasi input: required, angka untuk harga/qty/stok.
-   - Proteksi dasar: mysqli_real_escape_string dan (int) casting.
-   - Debug: lihat log Apache/PHP di XAMPP (see troubleshooting).
+* **Autentikasi:** Register & Login.
+* **Akses:** Role Management (Admin & User/Kasir).
+* **Manajemen Menu:** CRUD (Create, Read, Update, Delete) Produk, Harga, dan Stok.
+* **Transaksi:** Proses Penjualan di Halaman POS Kasir.
+* **Riwayat:** Pencatatan dan Penelusuran Transaksi.
+* **Output:** Tampilan Cetak Struk Pembayaran.
 
-5. Cara uji (test cases)
-   - Register user baru -> login -> tambah barang (admin) -> buat transaksi (user) -> cek stok berkurang -> cek riwayat menampilkan detail
+---
 
-6. Bukti (bisa disertakan)
-   - Screenshot halaman login, dashboard admin, daftar produk, form transaksi, pesan sukses transaksi, hasil query di phpMyAdmin (tabel transaksi & detail).
+📂 STRUKTUR FILE PROYEK
+
+coffee_shop_pos/
+├── config/
+│   └── koneksi.php       -> Konfigurasi koneksi database MySQL.
+├── auth/
+│   ├── register.php      -> Halaman Pendaftaran.
+│   ├── login.php         -> Halaman Masuk.
+│   └── logout.php        -> Proses Logout.
+├── admin/
+│   ├── dashboard.php     -> Dashboard Admin.
+│   ├── produk.php        -> Kelola Produk (Menu, Stok, Harga).
+│   └── kategori.php      -> Kelola Kategori Menu.
+├── user/
+│   ├── dashboard.php     -> Halaman POS (Kasir) - Transaksi.
+│   ├── riwayat.php       -> Daftar Riwayat Transaksi.
+│   └── struk.php         -> Tampilan Struk Pembayaran.
+├── proses/
+│   ├── produk_proses.php -> Backend: CRUD Produk.
+│   └── transaksi_proses.php-> Backend: Proses Transaksi dan Update Stok.
+└── index.php             -> Halaman Utama/Redirect.
+
+---
+
+🧠 ALUR LOGIKA SISTEM (WORKFLOW)
+
+1.  **Akses Role Admin:**
+    * Login sebagai Admin.
+    * Mengelola produk di `admin/produk.php` (tambah/edit/hapus, atur stok dan harga).
+
+2.  **Akses Role User (Kasir) & Transaksi:**
+    * Login sebagai User/Kasir.
+    * Mengakses Halaman POS di `user/dashboard.php`.
+    * Memilih menu dan menentukan Quantity.
+    * Melakukan konfirmasi transaksi.
+
+3.  **Proses Backend Otomatis:**
+    * Data ringkasan dicatat ke tabel `transaksi`.
+    * Detail item dicatat ke tabel `transaksi_detail`.
+    * Stok produk di database **berkurang secara otomatis**.
+
+
+---
+
+🔒 VALIDASI & KEAMANAN DASAR
+
+* **Validasi Input:** Field wajib diisi, Harga/Stok/Quantity harus berupa angka.
+* **Cek Stok:** Quantity pesanan tidak boleh melebihi stok yang tersedia.
+* **Keamanan Dasar:** Penggunaan `mysqli_real_escape_string` dan *Casting* untuk integritas data.
+* **Proteksi Halaman:** Penerapan Session untuk memproteksi direktori `admin/` dan `user/` berdasarkan role.
+
+---
+
+✅ CARA UJI (TEST CASES)
+
+| No. | Skenario Uji | Verifikasi Hasil |
+| :-- | :--- | :--- |
+| 1. | Register dan Login Admin. | Berhasil mengakses Dashboard Admin. |
+| 2. | Tambah Produk (sebagai Admin). | Produk muncul di menu Kasir, Stok terdata. |
+| 3. | Login Kasir & Transaksi. | Stok produk berkurang, Total transaksi benar. |
+| 4. | Cek Riwayat Transaksi. | Data transaksi tersimpan lengkap dan detail. |
+
+==================================================
