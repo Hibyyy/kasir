@@ -8,49 +8,118 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 }
 
 $q = mysqli_query($conn, "
-    SELECT t.id, t.id_user, t.total, t.status, t.tanggal,
-           u.username
+    SELECT 
+        t.id, 
+        t.id_user, 
+        t.total, 
+        t.tanggal,
+        u.username
     FROM transaksi t
     JOIN users u ON u.id = t.id_user
     ORDER BY t.tanggal DESC
 ");
 ?>
-
 <!DOCTYPE html>
 <html>
-<head><title>Riwayat Transaksi (Admin)</title></head>
-<a href="dashboard.php" style="
-    display:inline-block;
-    padding:8px 16px;
-    background:#6a8dff;
-    color:white;
-    text-decoration:none;
-    border-radius:6px;
-    font-weight:bold;
-">Kembali ke Dashboard</a>
+<head>
+    <title>Riwayat Transaksi (Admin)</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        .produk-item {
+            font-size: 13px;
+            color: #555;
+            margin-left: 8px;
+        }
+    </style>
+</head>
 
 <body>
-<h2>Daftar Transaksi</h2>
-<table border="1" cellpadding="6">
-<tr>
-  <th>ID</th><th>User</th><th>Total</th><th>Status</th><th>Tanggal</th><th>Aksi</th>
-</tr>
-<?php while ($row = mysqli_fetch_assoc($q)): ?>
-<tr>
-  <td><?= $row['id'] ?></td>
-  <td><?= htmlspecialchars($row['username']) ?></td>
-  <td>Rp<?= number_format($row['total']) ?></td>
-  <td><?= $row['status'] ?></td>
-  <td><?= $row['tanggal'] ?></td>
-  <td>
-    <a href="detail_transaksi.php?id=<?= $row['id'] ?>">Detail</a>
-    <?php if ($row['status'] === 'pending'): ?>
-      | <a href="update_transaksi.php?id=<?= $row['id'] ?>&aksi=terima" onclick="return confirm('Terima transaksi ini?')">Terima</a>
-      | <a href="update_transaksi.php?id=<?= $row['id'] ?>&aksi=tolak" onclick="return confirm('Tolak transaksi ini?')">Tolak</a>
-    <?php endif; ?>
-  </td>
-</tr>
-<?php endwhile; ?>
-</table>
+
+<div class="sidebar">
+    <h2>CoffeMe</h2>
+    <a href="dashboard.php">Dashboard</a>
+    <a href="produk.php">Kelola Produk</a>
+    <a href="kategori.php">Kelola Kategori</a>
+    <a class="active" href="riwayat.php">Riwayat</a>
+    <a href="../auth/logout.php">Logout</a>
+</div>
+
+<div class="main">
+
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h1>Riwayat Transaksi</h1>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Produk Dibeli</th>
+                    <th>Harga Satuan</th> <!-- KOLUM BARU -->
+                    <th>Total</th>
+                    <th>Tanggal</th>
+                </tr>
+
+                <?php while ($row = mysqli_fetch_assoc($q)): ?>
+
+                <?php
+                // Ambil produk dari detail_transaksi
+                $idTrans = $row['id'];
+
+                $produkQ = mysqli_query($conn, "
+    SELECT 
+        p.nama_produk AS nama_produk,
+        dt.jumlah AS qty,
+        dt.harga AS harga_satuan
+    FROM transaksi_detail dt
+    JOIN produk p ON p.id = dt.id_produk
+    WHERE dt.id_transaksi = $idTrans
+");
+
+                ?>
+
+                <tr>
+                    <td><?= $row['id'] ?></td>
+
+                    <td><?= htmlspecialchars($row['username']) ?></td>
+
+                    <!-- Produk Dibeli -->
+                    <td>
+                        <?php while ($p = mysqli_fetch_assoc($produkQ)): ?>
+                            <div class="produk-item">
+                                • <?= $p['nama_produk'] ?> (x<?= $p['qty'] ?>)
+                            </div>
+                        <?php endwhile; ?>
+                    </td>
+
+                    <!-- Harga Satuan (dipisah kolom sendiri) -->
+                    <td>
+                        <?php
+                        mysqli_data_seek($produkQ, 0); // reset pointer supaya bisa dibaca ulang
+                        while ($p = mysqli_fetch_assoc($produkQ)): ?>
+                            <div class="produk-item">
+                                Rp<?= number_format($p['harga_satuan'], 0, ',', '.') ?>
+                            </div>
+                        <?php endwhile; ?>
+                    </td>
+
+                    <td>Rp<?= number_format($row['total'], 0, ',', '.') ?></td>
+                    <td><?= $row['tanggal'] ?></td>
+
+                </tr>
+
+                <?php endwhile; ?>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
 </body>
 </html>

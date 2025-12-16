@@ -16,6 +16,7 @@
             <div class="form-group">
                 <input type="password" name="password" placeholder="Password" required>
             </div>
+            
             <button type="submit" style="width:100%;">Login</button>
         </form>
 

@@ -14,21 +14,17 @@ if (!$p) {
 ?>
 <!DOCTYPE html>
 <html>
-
-<head>
-    <a href="dashboard.php" style="
-    display:inline-block;
-    padding:8px 16px;
-    background:#6a8dff;
-    color:white;
-    text-decoration:none;
-    border-radius:6px;
-    font-weight:bold;
-">Kembali ke Dashboard</a>
-
     <title>Edit Produk</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+<div class="sidebar">
+    <h2>KasirApp</h2>
+    <a href="dashboard.php">Dashboard</a>
+    <a href="produk.php">Kelola Produk</a>
+    <a href="kategori.php">Kelola Kategori</a>
+    <a href="riwayat.php">Riwayat</a>
+    <a href="../auth/logout.php">Logout</a>
+</div>
 
 <body>
     <div class="main">
